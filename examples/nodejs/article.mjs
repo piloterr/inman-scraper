@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.inman.com",
+  "query": "https://www.inman.com/2026/11/23/q4-housing-forecast/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/inman/article?${params}`, {

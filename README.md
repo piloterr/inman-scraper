@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Inman Scraper API by Piloterr – scrape Inman data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=inman-scraper"><img src="images/banner.png" alt="Inman Scraper API by Piloterr – scrape Inman data as JSON" width="100%"></a>
 </p>
 
 # Inman Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Inman Scraper API** lets you extract public data from Inman as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Inman Article API** — Read one Inman story: headline, byline, timestamps, and paragraphs.
-- **Inman Search API** — List Inman stories from the front page or a keyword.
+- **Inman Article API** — Get the headline, authors, dates and text of an Inman real estate news article from its URL, to follow the housing market and archive coverage.
+- **Inman Search API** — List article titles and links from the Inman front page or a page of the site, with an optional headline filter, to follow real estate industry news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Inman Article API](#inman-article-api) | `/v2/inman/article` | 200 | Read one Inman story |
-| [Inman Search API](#inman-search-api) | `/v2/inman/search` | 200 | List Inman stories from the front page or a keyword. |
+| [Inman Article API](#inman-article-api) | `/v2/inman/article` | 200 | Get the headline, authors, dates and text of an Inman real estate news article from its URL, to follow the housing market and archive coverage. |
+| [Inman Search API](#inman-search-api) | `/v2/inman/search` | 200 | List article titles and links from the Inman front page or a page of the site, with an optional headline filter, to follow real estate industry news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Inman Article API
 
-Read one Inman story: headline, byline, timestamps, and paragraphs.
+Get the headline, authors, dates and text of an Inman real estate news article from its URL, to follow the housing market and archive coverage.
 
 `GET | POST https://api.piloterr.com/v2/inman/article` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Inman story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Inman article URL. |
+| `query` | string | ✅ | Full URL of an article on inman.com, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/inman/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.inman.com",
+        "query": "https://www.inman.com/2026/11/23/q4-housing-forecast/",
     },
     timeout=120,
 )
@@ -84,10 +84,17 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type InmanArticle = {
   url?: string;
   title?: string;
+  description?: string;
+  authors?: string[];
+  published_at?: string;
+  updated_at?: string;
+  section?: string;
+  image_url?: string;
+  paragraphs?: string[];
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.inman.com",
+  "query": "https://www.inman.com/2026/11/23/q4-housing-forecast/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/inman/article?${params}`, {
@@ -108,18 +115,29 @@ POST https://api.piloterr.com/v2/inman/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.inman.com"}
+{"query": "https://www.inman.com/2026/11/23/q4-housing-forecast/"}
 ```
 </details>
 
 ### Output example
 
-Example response from the API reference, abridged — real values depend on the page you scrape.
+Response shape with placeholder values — field names follow the API reference.
 
 ```json
 {
-  "url": "https://www.inman.com",
-  "title": "Inside the bets on franchise networks"
+  "url": "example",
+  "title": "example",
+  "description": "example",
+  "authors": [
+    "example"
+  ],
+  "published_at": "example",
+  "updated_at": "example",
+  "section": "example",
+  "image_url": "example",
+  "paragraphs": [
+    "example"
+  ]
 }
 ```
 
@@ -127,12 +145,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
+| `url` | string | URL of the article. |
+| `title` | string | Headline of the article. |
+| `description` | string | Short summary, when the page gives one. |
+| `authors` | string[] | Author names, when the page gives them. |
+| `published_at` | string | Publication date and time, when the page gives it. |
+| `updated_at` | string | Last update date and time, when the page gives it. |
+| `section` | string | Section of the site, when the page gives it. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the article, one string per paragraph. |
 
 ## Inman Search API
 
-List Inman stories from the front page or a keyword.
+List article titles and links from the Inman front page or a page of the site, with an optional headline filter, to follow real estate industry news.
 
 `GET | POST https://api.piloterr.com/v2/inman/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -140,8 +165,8 @@ List Inman stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Inman URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A keyword matched against front page headlines, the URL of a page on inman.com, or empty for the front page. |
+| `page` | number | — | Page number, starting at 1, 20 articles per page. |
 
 ### Python example
 
@@ -154,7 +179,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/inman/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.inman.com",
+        "query": "mortgage",
     },
     timeout=120,
 )
@@ -168,21 +193,12 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 
 ```typescript
 type InmanSearch = {
-  results?: {
-    url?: string;
-    title?: string;
-  }[];
-  pagination?: {
-    next?: unknown;
-    page?: number;
-    per_page?: number;
-    total_pages?: number;
-    total_results?: number;
-  };
+  results?: Record<string, unknown>[];
+  pagination?: Record<string, unknown>;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.inman.com",
+  "query": "mortgage",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/inman/search?${params}`, {
@@ -203,29 +219,20 @@ POST https://api.piloterr.com/v2/inman/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.inman.com"}
+{"query": "mortgage"}
 ```
 </details>
 
 ### Output example
 
-Example response from the API reference, abridged — real values depend on the page you scrape.
+Response shape with placeholder values — field names follow the API reference.
 
 ```json
 {
   "results": [
-    {
-      "url": "https://www.inman.com",
-      "title": "Inside the bets on franchise networks"
-    }
+    {}
   ],
-  "pagination": {
-    "next": null,
-    "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
-  }
+  "pagination": {}
 }
 ```
 
@@ -233,15 +240,8 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
-| `results[].url` | string |  |
-| `results[].title` | string |  |
-| `pagination` | object |  |
-| `pagination.next` | null |  |
-| `pagination.page` | integer |  |
-| `pagination.per_page` | integer |  |
-| `pagination.total_pages` | integer |  |
-| `pagination.total_results` | integer |  |
+| `results` | object[] | Articles of the page, each with title, url and, when the link holds a picture, image_url. |
+| `pagination` | object | page, per_page (number of articles returned), total_results, total_pages and next (always null). |
 
 ## Code examples in other languages
 
@@ -270,7 +270,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Inman plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Inman plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -286,11 +286,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/inman/article` **200**, `/v2/inman/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/inman/article` **200**, `/v2/inman/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper) for plans.
 
 ### What data does the Inman API return?
 
-Each endpoint returns structured JSON: **Inman Article** — `url`, `title`; **Inman Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Inman Article** — `url`, `title`, `description`, `authors`, `published_at`, `updated_at`; **Inman Search** — `results`, `pagination`.
 
 ### How do I paginate Inman results?
 
@@ -329,20 +329,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=inman-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=inman-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=inman-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Inman is a trademark of its respective owner. This repository is not affiliated with or endorsed by Inman. Examples are released under the MIT license.</sub>

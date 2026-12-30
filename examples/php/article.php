@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.inman.com',
+    'query' => 'https://www.inman.com/2026/11/23/q4-housing-forecast/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/inman/article?' . $params);
